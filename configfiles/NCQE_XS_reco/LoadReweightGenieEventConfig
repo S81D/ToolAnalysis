@@ -1,63 +1,80 @@
-# Reweightable GENIE cross section and beam flux model uncertainties
-# Revised 28 June 2024
+# Reweightable GENIE cross-section uncertainties for the ANNIE NCQE analysis
+# Drafted 12 Oct 2026 for doran@fnal.gov, from:
+#   - ToolAnalysis Application, configfiles/CC_MC_RECO_ntuple/LoadReweightGenieEventConfig (44/44 multisim, uB sigmas)
+#   - the NCQE production config of 28 June 2024 (42/44 multisim, all sigmas 1), whose input/CV lines are kept unchanged
+# Tool semantics (UserTools/LoadReweightGenieEvent/LoadReweightGenieEvent.cpp, Application @5140475):
+#   multisim : dial = parameter_sigma * N(0,1) per universe (+ tuned CV offset if the knob has one)
+#   pm1sigma : dial = +1 (universe 0), -1 (universe 1) (+ tuned CV offset); parameter_sigma is IGNORED
+#   minmax   : dial = parameter_max (universe 0), parameter_min (universe 1); tuned CV offset NOT added, so the
+#              limits are absolute dial values
+#   A name in weight_functions_xsec without a definition line silently re-uses the previous calculator's settings,
+#   and an invalid knob name is silently dropped (shifting parameter_sigma): keep the two lists in step, no spaces.
+# Output branches: PhaseIITreeMaker writes fixed names weight_<calculator>_UBGenie. To keep the existing analysis
+#   infrastructure, the unisim dials re-use existing calculator names (map below). The NormNCCOH slot is not used
+#   because its spelling differs between PhaseIITreeMaker versions (NormNCCOH vs Norm_NCCOH).
 #
-# Maintainer:James Minock <jminock1018@physics.rutgers.edu>
+#   branch (calculator name)          dial          variation                     universe 0 / universe 1
+#   weight_XSecShape_CCMEC_UBGenie    NormNCMEC     minmax [-2, +2]               +100% (x2) / -100% (x0)
+#   weight_DecayAngMEC_UBGenie        MaNCEL        pm1sigma                      +1 sigma  / -1 sigma
+#   weight_Theta_Delta2Npi_UBGenie    EtaNCEL       pm1sigma                      +1 sigma  / -1 sigma
+#   weight_NormCCCOH_UBGenie          MaCCQE        minmax CV +- 3.467735         +1 sigma  / -1 sigma (uB tune)
+#   weight_ThetaDelta2NRad_UBGenie    CoulombCCQE   minmax [-1.5, +1.5]           +1 sigma  / -1 sigma (uB sigma 1.5)
+#   weight_RPA_CCQE_UBGenie           RPA_CCQE      minmax [-0.249, 0.551]        CV +- 0.4 (uB, unchanged)
+#   weight_AxFFCCQEshape_UBGenie      AxFFCCQEshape minmax [0, 1]                 uB, unchanged (full spread)
+#   weight_VecFFCCQEshape_UBGenie     VecFFCCQEshape minmax [0, 1]                uB, unchanged (full spread)
 
 verbosity 0
 FluxVersion 1  # use 0 to load genie files based on bnb_annie_0000.root etc files
                # use 1 to load files based on beammc_annie_0000.root etc files
-#FileDir NA     # specify "NA" for newer files: full path is saved in WCSim
-#FileDir /pnfs/annie/persistent/users/vfischer/genie_files/BNB_Water_10k_22-05-17
-#FileDir /pnfs/annie/persistent/users/moflaher/genie/BNB_World_10k_11-03-18_gsimpleflux
-#FileDir /pnfs/annie/persistent/simulations/genie3/G1810a0211a/standard/tank
 FileDir .                     ## Use with grid
-#FilePattern gntp.0.ghep.root  ## for specifying specific files to load
 FilePattern LoadWCSimTool      ## use this pattern to load corresponding genie info with the LoadWCSimTool
                                ## N.B: FileDir must still be specified for now!
 ManualFileMatching 0           ## to manually match GENIE event to corresponding WCSim event
-FileEvents 1000                ## number of events in the WCSim file
-                               ## 500 for Marcus files
-                               ## 1000 for James files
+FileEvents 1000                ## number of events in the WCSim file (1000 for James files)
 
 EventOffset 0
 
 ########################### REWEIGHT ###################################
 genie_module_label generator
 
+# Tuned CV: unchanged, so weight_TunedCentralValue_UBGenie is identical to the existing NCQE samples
 genie_central_values MaCCQE:4.9778|RPA_CCQE:0.151|NormCCMEC:1.31189|XSecShape_CCMEC:1.0
 
-weight_functions_xsec All0,AxFFCCQEshape,DecayAngMEC,NormCCCOH,NormNCCOH,RPA_CCQE,RootinoFix,ThetaDelta2NRad,Theta_Delta2Npi,TunedCentralValue,VecFFCCQEshape,XSecShape_CCMEC
+weight_functions_xsec All0,XSecShape_CCMEC,DecayAngMEC,Theta_Delta2Npi,NormCCCOH,ThetaDelta2NRad,RPA_CCQE,AxFFCCQEshape,VecFFCCQEshape,RootinoFix,TunedCentralValue
 
-  # INDIVIDUAL WEIGHT CALCULATORS
-  # Thse use "minmax" mode and represent a variation between two extremes. The
-  # recommended uncertainty is the full spread between them.
+  # ---------------- UNISIMS (QE dials, CC and NC, plus NC MEC) ----------------
 
-genie_qema type:Genie|random_seed:15|parameter_list:["QEMA"]|parameter_sigma:[1]|mode:multisim|number_of_multisims:10
+# NC MEC (2p2h) normalisation, +-100%: one NormNCMEC dial unit = 50% (dial 0 -> x1, dial 2 -> x2 observed)
+XSecShape_CCMEC type:UBGenie|random_seed:4|parameter_list:["NormNCMEC"]|parameter_sigma:[2.0]|parameter_min:[-2.0]|parameter_max:[2.0]|mode:minmax|number_of_multisims:2
 
+# NCEL axial mass, +-1 sigma
+DecayAngMEC type:UBGenie|random_seed:7|parameter_list:["MaNCEL"]|parameter_sigma:[1]|mode:pm1sigma|number_of_multisims:2
+
+# NCEL strange axial form factor (eta), +-1 sigma
+Theta_Delta2Npi type:UBGenie|random_seed:53|parameter_list:["EtaNCEL"]|parameter_sigma:[1]|mode:pm1sigma|number_of_multisims:2
+
+# CCQE axial mass, +-1 sigma of the uB tune (sigma 3.467735 dial units around the tuned CV 4.9778); minmax because
+# pm1sigma would ignore parameter_sigma and give only +-1 dial unit
+NormCCCOH type:UBGenie|random_seed:56|parameter_list:["MaCCQE"]|parameter_sigma:[3.467735]|parameter_min:[1.510065]|parameter_max:[8.445535]|mode:minmax|number_of_multisims:2
+
+# CCQE Coulomb correction, +-1 sigma (uB sigma 1.5 dial units; no tuned CV offset)
+ThetaDelta2NRad type:UBGenie|random_seed:54|parameter_list:["CoulombCCQE"]|parameter_sigma:[1.5]|parameter_min:[-1.5]|parameter_max:[1.5]|mode:minmax|number_of_multisims:2
+
+# CCQE RPA strength (uB, unchanged): tuned CV 0.151 +- 0.4
 RPA_CCQE type:UBGenie|random_seed:2|parameter_list:["RPA_CCQE"]|parameter_sigma:[0.4]|parameter_min:[-0.249]|parameter_max:[0.551]|mode:minmax|number_of_multisims:2
 
-XSecShape_CCMEC type:UBGenie|random_seed:4|parameter_list:["XSecShape_CCMEC"]|parameter_sigma:[1]|parameter_min:[0.0]|parameter_max:[1.0]|mode:minmax|number_of_multisims:2
-
+# CCQE axial / vector form-factor shape (uB, unchanged)
 AxFFCCQEshape type:UBGenie|random_seed:5|parameter_list:["AxFFCCQEshape"]|parameter_sigma:[1]|parameter_min:[0.0]|parameter_max:[1.0]|mode:minmax|number_of_multisims:2
-
 VecFFCCQEshape type:UBGenie|random_seed:6|parameter_list:["VecFFCCQEshape"]|parameter_sigma:[1]|parameter_min:[0.0]|parameter_max:[1.0]|mode:minmax|number_of_multisims:2
 
-DecayAngMEC type:UBGenie|random_seed:7|parameter_list:["DecayAngMEC"]|parameter_sigma:[1]|parameter_min:[0.0]|parameter_max:[1.0]|mode:minmax|number_of_multisims:2
-  
-Theta_Delta2Npi type:UBGenie|random_seed:53|parameter_list:["Theta_Delta2Npi"]|parameter_sigma:[1]|parameter_min:[0.0]|parameter_max:[1.0]|mode:minmax|number_of_multisims:2
-
-  # New angular distribution variation for radiative Delta decays
-ThetaDelta2NRad type:UBGenie|random_seed:54|parameter_list:["ThetaDelta2Rad"]|parameter_sigma:[1]|parameter_min:[0.0]|parameter_max:[1.0]|mode:minmax|number_of_multisims:2
-
-  # Unisim variation of CC COH normalization (still finalizing approach)
-NormCCCOH type:UBGenie|random_seed:56|parameter_list:["NormCCCOH"]|parameter_sigma:[1]|parameter_min:[0.0]|parameter_max:[1.0]|mode:minmax|number_of_multisims:2
-
-  # Unisim variation of NC COH normalization (still finalizing approach)
-NormNCCOH type:UBGenie|random_seed:57|parameter_list:["NormNCCOH"]|parameter_sigma:[1]|parameter_min:[0.0]|parameter_max:[1.0]|mode:minmax|number_of_multisims:2
+  # ---------------- CENTRAL VALUE (unchanged) ----------------
 
 TunedCentralValue type:UBGenie|random_seed:99|parameter_list:["MaCCQE","RPA_CCQE","NormCCMEC","XSecShape_CCMEC"]|parameter_sigma:[1,1,1,1]|mode:central_value|number_of_multisims:1
 
 RootinoFix type:UBGenie|random_seed:101|parameter_list:["RESRootino"]|parameter_sigma:[1]|mode:multisim|number_of_multisims:1
 
-  # ALL OTHER RECOMMENDED SYSTEMATIC VARIATIONS THROWN TOGETHER
-All0 type:UBGenie|random_seed:100|parameter_list:["MaCCQE","CoulombCCQE","NormCCMEC","NormNCMEC","FracPN_CCMEC","FracDelta_CCMEC","MaCCRES","MvCCRES","MaNCRES","MvNCRES","NonRESBGvpCC1pi","NonRESBGvpCC2pi","NonRESBGvpNC1pi","NonRESBGvpNC2pi","NonRESBGvnCC1pi","NonRESBGvnCC2pi","NonRESBGvnNC1pi","NonRESBGvnNC2pi","NonRESBGvbarpCC1pi","NonRESBGvbarpCC2pi","NonRESBGvbarpNC1pi","NonRESBGvbarpNC2pi","NonRESBGvbarnCC1pi","NonRESBGvbarnCC2pi","NonRESBGvbarnNC1pi","NonRESBGvbarnNC2pi","AhtBY","BhtBY","CV1uBY","CV2uBY","AGKYxF1pi","AGKYpT1pi","MFP_pi","MFP_N","FrCEx_pi","FrInel_pi","FrAbs_pi","FrCEx_N","FrInel_N","FrAbs_N","RDecBR1gamma","RDecBR1eta"]|parameter_sigma:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]|mode:multisim|number_of_multisims:100
+  # ---------------- MULTISIM: all 44 knobs, uB sigmas (ToolAnalysis Application CC config, All0 verbatim) ----------------
+  # MaCCQE 3.467735, CoulombCCQE 1.5, NormNCMEC 2.0 (+-100%), all others 1. 100 universes; All1-All5 are not
+  # requested (the NCQE PhaseIITreeMaker does not write them).
+
+All0 type:UBGenie|random_seed:100|parameter_list:["MaCCQE","CoulombCCQE","MaNCEL","EtaNCEL","NormCCMEC","NormNCMEC","FracPN_CCMEC","FracDelta_CCMEC","MaCCRES","MvCCRES","MaNCRES","MvNCRES","NonRESBGvpCC1pi","NonRESBGvpCC2pi","NonRESBGvpNC1pi","NonRESBGvpNC2pi","NonRESBGvnCC1pi","NonRESBGvnCC2pi","NonRESBGvnNC1pi","NonRESBGvnNC2pi","NonRESBGvbarpCC1pi","NonRESBGvbarpCC2pi","NonRESBGvbarpNC1pi","NonRESBGvbarpNC2pi","NonRESBGvbarnCC1pi","NonRESBGvbarnCC2pi","NonRESBGvbarnNC1pi","NonRESBGvbarnNC2pi","AhtBY","BhtBY","CV1uBY","CV2uBY","AGKYxF1pi","AGKYpT1pi","MFP_pi","MFP_N","FrCEx_pi","FrInel_pi","FrAbs_pi","FrCEx_N","FrInel_N","FrAbs_N","RDecBR1gamma","RDecBR1eta"]|parameter_sigma:[3.467735,1.5,1,1,1.0,2.0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]|mode:multisim|number_of_multisims:100
