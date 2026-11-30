@@ -384,15 +384,44 @@ void MCRecoEventLoader::FindFollowersFromMC(){
 
   if(fMCParticles){
     Log("MCRecoEventLoader::  Tool: Num MCParticles = "+to_string(fMCParticles->size()),v_message,verbosity);
-    for(unsigned int particlei=0; particlei<fMCParticles->size(); particlei++){
+	
+	// First pass we can grab the interaction vertex from the nuclear remnant
+	//Position intxVertex(-9999., -9999., -9999.);
+    //for(unsigned int particlei=0; particlei<fMCParticles->size(); particlei++){
+    //  MCParticle aparticle = fMCParticles->at(particlei);
+    //  if(aparticle.GetParentPdg()==0 && aparticle.GetPdgCode() > 1000000000){
+    //    intxVertex = aparticle.GetStartVertex();
+    //    break;
+    //  }
+    //}
+
+	for(unsigned int particlei=0; particlei<fMCParticles->size(); particlei++){
       MCParticle aparticle = fMCParticles->at(particlei);
-      //if(v_debug<verbosity) aparticle.Print();       // print if we're being *really* verbose
-      if(aparticle.GetParentPdg()==0) continue;     //not primary particle
-      if(TMath::Abs(aparticle.GetPdgCode()) == 11 || TMath::Abs(aparticle.GetPdgCode()) == 13 || (aparticle.GetPdgCode() == 22 && aparticle.GetParentPdg() == 111)){
-        followerE.push_back(aparticle.GetStartEnergy());
-        followerPDG.push_back(aparticle.GetPdgCode());
-        followerParentPDG.push_back(aparticle.GetParentPdg());
-        followerStartT.push_back(aparticle.GetStartTime());
+      if(v_debug<verbosity) aparticle.Print();       // print if we're being *really* verbose
+    
+      int pdg       = aparticle.GetPdgCode();
+      int parentpdg = aparticle.GetParentPdg();
+	  double energy    = aparticle.GetStartEnergy();
+
+	  // For James, he needs pion info etc...
+      //bool isFollower    = ( TMath::Abs(pdg) == 11 ||
+      //                       TMath::Abs(pdg) == 13 ||
+      //                      (pdg == 22 && parentpdg == 111) );
+
+	  // for O16 de-excitations from NCQE-induced interactions,
+      //bool isDeexcGamma = ( pdg == 22 && parentpdg == 0 && energy < 20. );
+	
+	  //if(parentpdg == 0 && !isDeexcGamma) continue;
+	  
+	  bool isAnyGamma = ( pdg == 22 );
+
+      //if(isFollower || isDeexcGamma){ 
+      if(isAnyGamma){
+	
+        followerE.push_back(energy);
+        followerPDG.push_back(pdg);
+        followerParentPDG.push_back(parentpdg);
+		followerStartT.push_back(aparticle.GetStartTime());
         followerStopT.push_back(aparticle.GetStopTime());
         followerX.push_back(aparticle.GetStartDirection().X());
         followerY.push_back(aparticle.GetStartDirection().Y());
