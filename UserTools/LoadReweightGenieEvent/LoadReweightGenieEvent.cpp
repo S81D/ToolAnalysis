@@ -753,6 +753,9 @@ bool LoadReweightGenieEvent::Execute(){
 	geniestore->Set("EventBjx",eventbj_x);
 	geniestore->Set("Eventy",eventelastic_y);
 	geniestore->Set("TargetZ",TrueTargetZ);
+	geniestore->Set("TargetNucleonPDG",    thegenieinfo.targetnucleonpdg);
+	geniestore->Set("TargetNucleonEnergy", thegenieinfo.targetnucleonenergy);
+	geniestore->Set("RemnantNucleusPDG",  thegenieinfo.remnantnucleuspdg);
 	geniestore->Set("Eventq0",eventq0);
 	geniestore->Set("Eventq3",eventq3);
 	geniestore->Set("pdg_vector", pdgs);
@@ -918,10 +921,10 @@ void LoadReweightGenieEvent::GetGenieEntryInfo(genie::EventRecord* gevtRec, geni
 	
 	// remnant nucleus:
 	int remnucpos = gevtRec->RemnantNucleusPosition(); 
-	/*TString*/ thegenieinfo.remnantnucleusname="n/a";
+	/*Int_t*/ thegenieinfo.remnantnucleuspdg=-1;
 	/*Double_t*/ thegenieinfo.remnantnucleusenergy=-1.;
 	if(remnucpos>-1){
-		thegenieinfo.remnantnucleusname = gevtRec->Particle(remnucpos)->Name();
+		thegenieinfo.remnantnucleuspdg = gevtRec->Particle(remnucpos)->Pdg();
 		thegenieinfo.remnantnucleusenergy = gevtRec->Particle(remnucpos)->Energy()*1000.; //GeV->MeV
 	}
 	
@@ -1095,7 +1098,7 @@ void LoadReweightGenieEvent::GetGenieEntryInfo(genie::EventRecord* gevtRec, geni
 		else { cout<<"Z=["<<thegenieinfo.targetnucleusZ<<","<<thegenieinfo.targetnucleusA<<"] nucleus, "; }
 		
 		if(remnucpos>-1){
-			cout<<"producing a "<<thegenieinfo.remnantnucleusenergy<<"MeV "<<thegenieinfo.remnantnucleusname;
+			cout<<"producing a "<<thegenieinfo.remnantnucleusenergy<<"MeV PDG="<<thegenieinfo.remnantnucleuspdg;
 		} else { cout<<"with no remnant nucleus"; }  // DIS on 16O produces no remnant nucleus?!
 		
 		if(fsleppos>-1){

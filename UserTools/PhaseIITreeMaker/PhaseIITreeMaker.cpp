@@ -488,6 +488,9 @@ bool PhaseIITreeMaker::Initialise(std::string configfile, DataModel &data){
         fPhaseIITrigTree->Branch("trueDIS",&fTrueDIS,"trueDIS/I");
         fPhaseIITrigTree->Branch("trueCOH",&fTrueCOH,"trueCOH/I");
         fPhaseIITrigTree->Branch("trueMEC",&fTrueMEC,"trueMEC/I");
+        fPhaseIITrigTree->Branch("trueTargetNucleonPDG",    &fTrueTargetNucleonPDG,    "trueTargetNucleonPDG/I");
+        fPhaseIITrigTree->Branch("trueTargetNucleonEnergy", &fTrueTargetNucleonEnergy, "trueTargetNucleonEnergy/D");
+        fPhaseIITrigTree->Branch("trueRemnantNucleusPDG",   &fTrueRemnantNucleusPDG,   "trueRemnantNucleusPDG/I");
       } else if(hasNuis){
         fPhaseIITrigTree->Branch("trueQ2QE",&fTrueQ2QE,"trueQ2QE/D");
         fPhaseIITrigTree->Branch("trueNeutCode",&fTrueNeutCode,"trueNeutCode/I");
@@ -1267,6 +1270,9 @@ void PhaseIITreeMaker::ResetVariables() {
     fTrueNuIntxVtx_Y = -9999;
     fTrueNuIntxVtx_Z = -9999;
     fTrueNuIntxVtx_T = -9999;
+    fTrueTargetNucleonPDG    = -9999;
+    fTrueTargetNucleonEnergy = -9999.;
+    fTrueRemnantNucleusPDG   = -9999;
     fTrueFSLVtx_X = -9999;
     fTrueFSLVtx_Y = -9999;
     fTrueFSLVtx_Z = -9999;
@@ -2542,6 +2548,9 @@ bool PhaseIITreeMaker::FillMCTruthInfo() {
     int fsNeutrons, fsProtons, fsPi0, fsPiPlus, fsPiPlusCher, fsPiMinus, fsPiMinusCher;
     int fsKPlus, fsKPlusCher, fsKMinus, fsKMinusCher, TrueNuPDG, TrueFSLeptonPdg;
     int TrueTarget;
+    int TrueTargetNucleonPDG;
+    double TrueTargetNucleonEnergy;
+    int TrueRemnantNucleusPDG;
     double TrueW2, TrueBJx, Truey, Trueq0, Trueq3;
     double TrueNuIntxVtxDisToEdge;
     Position TrueFSLeptonVtx;
@@ -2582,6 +2591,9 @@ bool PhaseIITreeMaker::FillMCTruthInfo() {
     bool get_bjx = m_data->Stores["GenieInfo"]->Get("EventBjx",TrueBJx);
     bool get_y = m_data->Stores["GenieInfo"]->Get("Eventy",Truey);
     bool get_targetZ = m_data->Stores["GenieInfo"]->Get("TargetZ",TrueTarget);
+    bool get_targetnucleonpdg    = m_data->Stores["GenieInfo"]->Get("TargetNucleonPDG",    TrueTargetNucleonPDG);
+    bool get_targetnucleonenergy = m_data->Stores["GenieInfo"]->Get("TargetNucleonEnergy", TrueTargetNucleonEnergy);
+    bool get_remnantnucleuspdg   = m_data->Stores["GenieInfo"]->Get("RemnantNucleusPDG",   TrueRemnantNucleusPDG);
     bool get_q0 = m_data->Stores["GenieInfo"]->Get("Eventq0",Trueq0);
     bool get_q3 = m_data->Stores["GenieInfo"]->Get("Eventq3",Trueq3);
     bool get_nu_pdg = m_data->Stores["GenieInfo"]->Get("NeutrinoPDG",TrueNuPDG);
@@ -2616,6 +2628,9 @@ bool PhaseIITreeMaker::FillMCTruthInfo() {
       fTrueBJx = TrueBJx;
       fTruey = Truey;
       fTrueTarget = TrueTarget;
+      fTrueTargetNucleonPDG    = TrueTargetNucleonPDG;
+      fTrueTargetNucleonEnergy = TrueTargetNucleonEnergy;
+      fTrueRemnantNucleusPDG   = TrueRemnantNucleusPDG;
       fTrueq0 = Trueq0;
       fTrueq3 = Trueq3;
       fTrueCC = (TrueCC)? 1 : 0;

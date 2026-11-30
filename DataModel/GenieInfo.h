@@ -68,7 +68,8 @@ class GenieInfo {
 	int targetnucleusA=-1;
 	
 	// remnant nucleus:
-	std::string remnantnucleusname="";               // "n/a" if not defined
+	//std::string remnantnucleusname="";               // "n/a" if not defined
+	int remnantnucleuspdg=-1;
 	double remnantnucleusenergy=0.;                  // GeV. -1 if not defined
 	
 	// final state lepton:
@@ -136,7 +137,7 @@ class GenieInfo {
 			ar & targetnucleusname;
 			ar & targetnucleusZ;
 			ar & targetnucleusA;
-			ar & remnantnucleusname;
+			ar & remnantnucleuspdg;
 			ar & remnantnucleusenergy;
 			ar & fsleptonname;
 			ar & fsleptonenergy;

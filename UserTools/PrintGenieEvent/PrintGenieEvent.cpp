@@ -52,7 +52,7 @@ bool PrintGenieEvent::Execute(){
 	else { cout<<"Z=["<<thegenieinfo.targetnucleusZ<<","<<thegenieinfo.targetnucleusA<<"] nucleus, "; }
 	
 	if(thegenieinfo.remnantnucleusenergy>0){
-		cout<<"producing a "<<thegenieinfo.remnantnucleusenergy<<"GeV "<<thegenieinfo.remnantnucleusname;
+		cout<<"producing a "<<thegenieinfo.remnantnucleusenergy<<"GeV PDG="<<thegenieinfo.remnantnucleuspdg;
 	} else { cout<<"with no remnant nucleus"; }	// DIS on 16O produces no remnant nucleus?!
 	
 	if(thegenieinfo.fsleptonenergy>0){
