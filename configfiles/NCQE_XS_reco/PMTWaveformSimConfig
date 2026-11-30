@@ -1,5 +1,5 @@
 verbosity 0
-PMTParameterFile configfiles/PMTWaveformSim/PMTWaveformLognormFit.csv
+PMTParameterFile configfiles/NCQE_XS_reco/PMTWaveformLognormFit.csv
 useTimeSmearing 1
 Prewindow 80
 ReadoutWindow 200

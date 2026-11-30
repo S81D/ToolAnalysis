@@ -3,8 +3,9 @@
 verbosity 0
 GetPionKaonInfo 1
 GetNRings 1
-ParticleID 13 #2112
+ParticleID 22
 FollowerCheck 1
 xshift 0.0
 yshift 14.46469
 zshift -168.1
+DoParticleSelection 0
